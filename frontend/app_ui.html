@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JORADP — Assistant juridique</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,500;8..60,600;8..60,700&family=Inter:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ───────────────────────── Tokens ───────────────────────── */
+:root{
+  --paper:        #F7F4EC;
+  --paper-raised:  #FFFEFB;
+  --ink:           #1B2B22;
+  --ink-soft:      #3D4A40;
+  --line:          #DDD7C6;
+  --line-strong:   #C7BFA8;
+  --seal-red:      #A8331F;
+  --seal-red-soft: #C75A45;
+  --flag-green:    #2E5C3E;
+  --flag-green-soft:#4A7A5C;
+  --gold:          #9C7A2E;
+  --muted:         #8A8270;
+
+  --conf-haute-bg:   #EAF1E6;
+  --conf-haute-fg:   #2E5C3E;
+  --conf-moyenne-bg: #FBF1DD;
+  --conf-moyenne-fg: #9C7A2E;
+  --conf-faible-bg:  #F7E9E2;
+  --conf-faible-fg:  #A8331F;
+  --conf-rejet-bg:   #EDEAE2;
+  --conf-rejet-fg:   #6B6555;
+
+  --radius-sm: 3px;
+  --radius-md: 6px;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --sans:  'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --arabic:'Noto Naskh Arabic', 'Segoe UI', Tahoma, serif;
+}
+
+*{ box-sizing: border-box; }
+html{ scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce){
+  *{ animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+body{
+  margin: 0;
+  background: var(--paper);
+  background-image:
+    radial-gradient(ellipse 900px 500px at 15% -10%, rgba(46,92,62,0.05), transparent),
+    radial-gradient(ellipse 700px 500px at 105% 10%, rgba(168,51,31,0.04), transparent);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+.wrap{
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 0 24px 80px;
+}
+
+/* ───────────────────────── Header ───────────────────────── */
+.masthead{
+  padding: 48px 0 28px;
+  text-align: center;
+  position: relative;
+}
+
+.masthead::after{
+  content: "";
+  display: block;
+  width: 64px;
+  height: 2px;
+  background: var(--seal-red);
+  margin: 22px auto 0;
+}
+
+.eyebrow{
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--seal-red);
+  margin: 0 0 10px;
+}
+
+.masthead h1{
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: clamp(28px, 4vw, 38px);
+  margin: 0;
+  letter-spacing: -0.01em;
+}
+
+.masthead p{
+  font-family: var(--sans);
+  color: var(--muted);
+  font-size: 14.5px;
+  margin: 10px 0 0;
+}
+
+.masthead p .sep{
+  margin: 0 8px;
+  color: var(--line-strong);
+}
+
+/* ───────────────────────── Status pill (API) ───────────────────────── */
+.api-status{
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-family: var(--sans);
+  font-weight: 500;
+  padding: 5px 12px 5px 9px;
+  border-radius: 100px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  background: var(--paper-raised);
+  color: var(--ink-soft);
+}
+.api-status .dot{
+  width: 7px; height: 7px; border-radius: 50%;
+  background: var(--flag-green);
+  flex-shrink: 0;
+}
+.api-status.down .dot{ background: var(--seal-red); }
+.api-status.down{ color: var(--seal-red); border-color: #E7C9C1; background: #FBF1ED; }
+
+.api-error-box{
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: #FBF1ED;
+  border: 1px solid #E7C9C1;
+  border-left: 3px solid var(--seal-red);
+  border-radius: var(--radius-md);
+  font-size: 14px;
+  color: #5C2317;
+  text-align: left;
+}
+.api-error-box code{
+  background: rgba(0,0,0,0.06);
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 12.5px;
+}
+
+/* ───────────────────────── Search card ───────────────────────── */
+.search-card{
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  padding: 28px 28px 22px;
+  box-shadow: 0 1px 2px rgba(27,43,34,0.04), 0 8px 24px rgba(27,43,34,0.03);
+}
+
+.field-label{
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+  margin-bottom: 8px;
+  display: block;
+}
+
+textarea#question{
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  font-family: var(--serif);
+  font-size: 16.5px;
+  line-height: 1.55;
+  color: var(--ink);
+  background: var(--paper);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+textarea#question::placeholder{
+  color: var(--muted);
+  font-style: italic;
+}
+textarea#question:focus{
+  outline: none;
+  border-color: var(--flag-green-soft);
+  box-shadow: 0 0 0 3px rgba(46,92,62,0.10);
+}
+
+.controls-row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 20px;
+}
+
+.control{ flex: 1; min-width: 160px; }
+.control.narrow{ flex: 0 0 130px; }
+
+/* number / text input */
+.control input[type="text"]{
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-family: var(--sans);
+  font-size: 14px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.control input[type="text"]:focus{
+  outline: none;
+  border-color: var(--flag-green-soft);
+  box-shadow: 0 0 0 3px rgba(46,92,62,0.10);
+}
+
+/* slider */
+.slider-row{
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+input[type="range"]{
+  -webkit-appearance: none;
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line-strong);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance: none;
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--flag-green);
+  border: 2px solid var(--paper-raised);
+  box-shadow: 0 0 0 1px var(--flag-green);
+  cursor: pointer;
+}
+input[type="range"]::-moz-range-thumb{
+  width: 17px; height: 17px;
+  border-radius: 50%;
+  background: var(--flag-green);
+  border: 2px solid var(--paper-raised);
+  box-shadow: 0 0 0 1px var(--flag-green);
+  cursor: pointer;
+}
+.slider-value{
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 15px;
+  width: 22px;
+  text-align: center;
+  color: var(--flag-green);
+}
+
+/* segmented control (mode) */
+.segmented{
+  display: flex;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+}
+.segmented button{
+  flex: 1;
+  border: none;
+  background: var(--paper);
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-soft);
+  padding: 9px 8px;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease;
+}
+.segmented button + button{ border-left: 1px solid var(--line-strong); }
+.segmented button.active{
+  background: var(--flag-green);
+  color: #fff;
+}
+
+/* checkboxes */
+.check-row{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 22px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px dashed var(--line);
+}
+.checkbox-field{
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+  max-width: 320px;
+}
+.checkbox-field input{
+  margin-top: 3px;
+  width: 16px; height: 16px;
+  accent-color: var(--flag-green);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.checkbox-field .ck-text{ font-size: 13.5px; }
+.checkbox-field .ck-text strong{
+  display: block;
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 13.5px;
+}
+.checkbox-field .ck-text span{
+  color: var(--muted);
+  font-size: 12.5px;
+}
+
+/* submit */
+.submit-row{
+  margin-top: 24px;
+  display: flex;
+  justify-content: flex-end;
+}
+button#btn-search{
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 14.5px;
+  letter-spacing: 0.01em;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  padding: 13px 28px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  transition: background .15s ease, transform .1s ease;
+}
+button#btn-search:hover{ background: #0F1A13; }
+button#btn-search:active{ transform: scale(0.98); }
+button#btn-search:disabled{
+  background: var(--muted);
+  cursor: not-allowed;
+}
+button#btn-search svg{ width: 15px; height: 15px; }
+
+.hint-warning{
+  font-size: 13px;
+  color: var(--seal-red);
+  margin-top: 10px;
+  display: none;
+}
+
+/* ───────────────────────── Loading ───────────────────────── */
+.loading-panel{
+  display: none;
+  margin-top: 28px;
+  padding: 30px;
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--paper-raised);
+}
+.loading-panel.show{ display: block; }
+.seal-spinner{
+  width: 46px; height: 46px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  border: 2px solid var(--line);
+  border-top-color: var(--seal-red);
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin{ to{ transform: rotate(360deg); } }
+.loading-panel p{
+  font-family: var(--serif);
+  font-style: italic;
+  color: var(--ink-soft);
+  font-size: 15px;
+  margin: 0;
+}
+
+/* ───────────────────────── Results ───────────────────────── */
+.results{
+  margin-top: 36px;
+  display: none;
+}
+.results.show{ display: block; animation: fadein .25s ease; }
+@keyframes fadein{ from{ opacity:0; transform: translateY(4px); } to{ opacity:1; transform: translateY(0); } }
+
+.result-meta-row{
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.seal{
+  flex-shrink: 0;
+  width: 54px; height: 54px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  font-family: var(--serif);
+}
+.seal::before{
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  opacity: 0.5;
+}
+.seal svg{ width: 22px; height: 22px; }
+
+.seal.haute{ color: var(--conf-haute-fg); }
+.seal.moyenne{ color: var(--conf-moyenne-fg); }
+.seal.faible{ color: var(--conf-faible-fg); }
+.seal.rejet{ color: var(--conf-rejet-fg); }
+
+.conf-text strong{
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  font-weight: 600;
+}
+.conf-text strong.haute{ color: var(--conf-haute-fg); }
+.conf-text strong.moyenne{ color: var(--conf-moyenne-fg); }
+.conf-text strong.faible{ color: var(--conf-faible-fg); }
+.conf-text strong.rejet{ color: var(--conf-rejet-fg); }
+
+.conf-text span{
+  font-size: 12.5px;
+  color: var(--muted);
+  font-family: var(--sans);
+}
+
+/* answer card */
+.answer-card{
+  background: var(--paper-raised);
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--ink);
+  border-radius: var(--radius-md);
+  padding: 26px 30px;
+}
+.answer-card h3{
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+.answer-body{
+  font-family: var(--serif);
+  font-size: 17px;
+  line-height: 1.75;
+  color: var(--ink);
+}
+.answer-body.ar{
+  direction: rtl;
+  text-align: right;
+  font-family: var(--arabic);
+  font-size: 18px;
+  line-height: 2;
+}
+.answer-card h3.ar-label{ text-align: right; direction: rtl; }
+
+/* sources */
+.sources-section{ margin-top: 30px; }
+.sources-section > h3{
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin: 0 0 14px;
+}
+
+.source-item{
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  background: var(--paper-raised);
+  overflow: hidden;
+}
+.source-head{
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  cursor: pointer;
+  user-select: none;
+}
+.source-head:hover{ background: rgba(46,92,62,0.03); }
+
+.source-num{
+  flex-shrink: 0;
+  font-family: var(--serif);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--paper-raised);
+  background: var(--ink);
+  width: 26px; height: 26px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.source-head-text{ flex: 1; min-width: 0; }
+.source-jo{
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.source-title{
+  font-family: var(--serif);
+  font-size: 14.5px;
+  color: var(--ink);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.source-fallback{
+  font-size: 11px;
+  color: var(--seal-red-soft);
+  font-weight: 500;
+}
+.source-score{
+  font-size: 11.5px;
+  color: var(--muted);
+  font-family: var(--sans);
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.chevron{
+  flex-shrink: 0;
+  width: 9px; height: 9px;
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  transform: rotate(-45deg);
+  transition: transform .2s ease;
+  margin-right: 2px;
+}
+.source-item.open .chevron{ transform: rotate(45deg); margin-top: -4px; }
+
+.source-body{
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height .25s ease;
+  border-top: 1px solid var(--line);
+}
+.source-item.open .source-body{ max-height: 600px; }
+.source-body-inner{
+  padding: 16px 18px 18px 56px;
+  font-family: var(--serif);
+  font-size: 14.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.source-body-inner.ar{
+  direction: rtl;
+  text-align: right;
+  font-family: var(--arabic);
+  padding: 16px 56px 18px 18px;
+  font-size: 15.5px;
+  line-height: 1.85;
+}
+
+.no-sources{
+  font-size: 14px;
+  color: var(--muted);
+  font-style: italic;
+  padding: 16px 0;
+}
+
+/* debug */
+details.debug-panel{
+  margin-top: 22px;
+  font-size: 12.5px;
+}
+details.debug-panel summary{
+  cursor: pointer;
+  color: var(--muted);
+  font-family: var(--sans);
+  font-weight: 500;
+}
+details.debug-panel pre{
+  background: #1B2B22;
+  color: #DCE6DE;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  overflow-x: auto;
+  margin-top: 10px;
+  font-size: 12px;
+}
+
+/* footer */
+.footer-note{
+  text-align: center;
+  margin-top: 56px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+@media (max-width: 600px){
+  .masthead{ padding: 32px 0 20px; }
+  .search-card{ padding: 20px 18px; }
+  .controls-row{ flex-direction: column; gap: 16px; }
+  .control.narrow{ flex: 1; }
+  textarea#question{ min-height: 76px; }
+  .answer-card{ padding: 20px; }
+  .submit-row{ justify-content: stretch; }
+  button#btn-search{ width: 100%; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Journal officiel de la République algérienne</p>
+    <h1>Assistant juridique JORADP</h1>
+    <p>Recherche augmentée dans le corpus légal<span class="sep">·</span>Français <span class="sep">&amp;</span> العربية</p>
+    <div id="api-status" class="api-status">
+      <span class="dot"></span>
+      <span id="api-status-text">Vérification de la connexion…</span>
+    </div>
+  </header>
+
+  <section class="search-card">
+    <label class="field-label" for="question">Votre question</label>
+    <textarea id="question" placeholder="Ex : Quelles sont les conditions pour bénéficier de l'exonération fiscale ?&#10;أو : ما هي اختصاصات المجلس الأعلى للتربية والتعليم ؟"></textarea>
+
+    <div class="controls-row">
+      <div class="control">
+        <label class="field-label">Nombre de sources</label>
+        <div class="slider-row">
+          <input type="range" id="top_k" min="1" max="8" value="3">
+          <span class="slider-value" id="top_k_value">3</span>
+        </div>
+      </div>
+
+      <div class="control narrow">
+        <label class="field-label" for="annee">Année JO</label>
+        <input type="text" id="annee" maxlength="4" placeholder="ex. 2022" inputmode="numeric">
+      </div>
+
+      <div class="control">
+        <label class="field-label">Mode de recherche</label>
+        <div class="segmented">
+          <button type="button" class="active" data-mode="precis">Précis</button>
+          <button type="button" data-mode="rapide">Rapide</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="check-row">
+      <label class="checkbox-field">
+        <input type="checkbox" id="strict">
+        <span class="ck-text">
+          <strong>Mode strict</strong>
+          <span>Refuser de répondre en cas de confiance faible</span>
+        </span>
+      </label>
+      <label class="checkbox-field">
+        <input type="checkbox" id="filtre_annee" checked>
+        <span class="ck-text">
+          <strong>Détection automatique d'année</strong>
+          <span>Repère « en 2022 » ou « سنة 1980 » dans la question</span>
+        </span>
+      </label>
+    </div>
+
+    <p class="hint-warning" id="hint-warning">Veuillez entrer une question avant de lancer la recherche.</p>
+
+    <div class="submit-row">
+      <button id="btn-search" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.6" y2="16.6"/></svg>
+        Rechercher
+      </button>
+    </div>
+  </section>
+
+  <div class="loading-panel" id="loading-panel">
+    <div class="seal-spinner"></div>
+    <p id="loading-text">Recherche en cours dans le corpus JORADP…</p>
+  </div>
+
+  <div class="results" id="results"></div>
+
+  <p class="footer-note">Réponses générées à partir du corpus JORADP — à vérifier auprès des textes officiels.</p>
+
+</div>
+
+<script>
+const API_URL = "http://localhost:8000";
+const API_TIMEOUT_MS = 60000;
+
+const els = {
+  question: document.getElementById('question'),
+  topK: document.getElementById('top_k'),
+  topKValue: document.getElementById('top_k_value'),
+  annee: document.getElementById('annee'),
+  strict: document.getElementById('strict'),
+  filtreAnnee: document.getElementById('filtre_annee'),
+  btnSearch: document.getElementById('btn-search'),
+  hintWarning: document.getElementById('hint-warning'),
+  loadingPanel: document.getElementById('loading-panel'),
+  loadingText: document.getElementById('loading-text'),
+  results: document.getElementById('results'),
+  apiStatus: document.getElementById('api-status'),
+  apiStatusText: document.getElementById('api-status-text'),
+};
+
+let mode = 'precis'; // 'precis' | 'rapide'
+
+// ── Slider value ────────────────────────────────────────────
+els.topK.addEventListener('input', () => {
+  els.topKValue.textContent = els.topK.value;
+});
+
+// ── Segmented control ───────────────────────────────────────
+document.querySelectorAll('.segmented button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.segmented button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    mode = btn.dataset.mode;
+  });
+});
+
+// ── Année: chiffres uniquement ──────────────────────────────
+els.annee.addEventListener('input', () => {
+  els.annee.value = els.annee.value.replace(/\D/g, '').slice(0, 4);
+});
+
+// ── Vérification API ─────────────────────────────────────────
+async function checkApi(){
+  try{
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), 5000);
+    const r = await fetch(`${API_URL}/health`, { signal: ctrl.signal });
+    clearTimeout(t);
+    if(r.ok){
+      const data = await r.json();
+      els.apiStatus.classList.remove('down');
+      els.apiStatusText.textContent =
+        `API connectée · ${data.nb_chunks ?? '?'} chunks · collection ${data.collection ?? '?'}`;
+      return true;
+    }
+    throw new Error('bad status');
+  }catch(e){
+    els.apiStatus.classList.add('down');
+    els.apiStatusText.textContent = "API non accessible sur localhost:8000";
+    return false;
+  }
+}
+checkApi();
+
+// ── Recherche ─────────────────────────────────────────────────
+els.btnSearch.addEventListener('click', runSearch);
+els.question.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && (e.metaKey || e.ctrlKey)) runSearch();
+});
+
+async function runSearch(){
+  const question = els.question.value.trim();
+  if(!question){
+    els.hintWarning.style.display = 'block';
+    els.question.focus();
+    return;
+  }
+  els.hintWarning.style.display = 'none';
+
+  let anneeInt = null;
+  if(/^\d{4}$/.test(els.annee.value.trim())) anneeInt = parseInt(els.annee.value.trim(), 10);
+
+  const payload = {
+    question: question,
+    top_k: parseInt(els.topK.value, 10),
+    annee: anneeInt,
+    langue: null,
+    strict_confidence: els.strict.checked,
+    no_reranker: (mode === 'rapide'),
+    filtre_annee_actif: els.filtreAnnee.checked,
+  };
+
+  els.btnSearch.disabled = true;
+  els.results.classList.remove('show');
+  els.loadingPanel.classList.add('show');
+  els.loadingText.textContent = mode === 'rapide'
+    ? "Recherche rapide en cours…"
+    : "Recherche en cours… (le ré-classement précis peut prendre quelques secondes)";
+
+  try{
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), API_TIMEOUT_MS);
+    const resp = await fetch(`${API_URL}/repondre`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
+    });
+    clearTimeout(timer);
+
+    if(!resp.ok){
+      let detail;
+      try{ detail = (await resp.json()).detail; }catch(e){ detail = await resp.text(); }
+      renderApiError(`Erreur API (${resp.status}) : ${detail || 'erreur inconnue'}`);
+      return;
+    }
+
+    const data = await resp.json();
+    renderResults(data);
+
+  }catch(err){
+    if(err.name === 'AbortError'){
+      renderApiError(`Délai dépassé (${API_TIMEOUT_MS/1000}s). Le service Groq est peut-être surchargé.`);
+    }else{
+      renderApiError("Connexion impossible à l'API. Vérifiez que <code>python api.py</code> est lancé sur le port 8000.");
+    }
+  }finally{
+    els.loadingPanel.classList.remove('show');
+    els.btnSearch.disabled = false;
+  }
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str ?? '';
+  return d.innerHTML;
+}
+
+function renderApiError(message){
+  els.results.innerHTML = `
+    <div class="api-error-box">${message.includes('<code>') ? message : escapeHtml(message)}</div>
+  `;
+  els.results.classList.add('show');
+}
+
+const SEAL_ICONS = {
+  haute:   '<path d="M20 6 9 17l-5-5"/>',
+  moyenne: '<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a1 1 0 0 0 .9 1.5h18.6a1 1 0 0 0 .9-1.5L13.7 3.9a1 1 0 0 0-1.7 0Z"/>',
+  faible:  '<path d="M10.3 3.9 1.8 18a1 1 0 0 0 .9 1.5h18.6a1 1 0 0 0 .9-1.5L13.7 3.9a1 1 0 0 0-1.7 0Z"/><path d="M12 9v4M12 17h.01"/>',
+  rejet:   '<circle cx="12" cy="12" r="9"/><line x1="8" y1="8" x2="16" y2="16"/><line x1="16" y1="8" x2="8" y2="16"/>',
+};
+
+const CONF_LABEL = {
+  haute:   'Haute confiance',
+  moyenne: 'Confiance moyenne',
+  faible:  'Confiance faible',
+  rejet:   'Hors sujet — rejeté',
+};
+
+function renderResults(data){
+  const langue = data.langue || 'fr';
+  const isAr = langue === 'ar';
+  const confiance = ['haute','moyenne','faible','rejet'].includes(data.confiance) ? data.confiance : 'faible';
+  const reponse = data.reponse || '';
+  const sources = data.sources || [];
+  const score = data.score_top1;
+  const meta = data.retrieval || {};
+
+  const scoreStr = (score !== null && score !== undefined) ? ` · CE = ${score.toFixed(4)}` : '';
+  const poolStr = meta.candidats_pool ? ` · ${meta.candidats_pool} candidats analysés` : '';
+
+  let html = `
+    <div class="result-meta-row">
+      <div class="seal ${confiance}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          ${SEAL_ICONS[confiance]}
+        </svg>
+      </div>
+      <div class="conf-text">
+        <strong class="${confiance}">${CONF_LABEL[confiance]}</strong>
+        <span>${escapeHtml(scoreStr + poolStr)}</span>
+      </div>
+    </div>
+
+    <div class="answer-card" ${isAr ? 'dir="rtl"' : ''}>
+      <h3 class="${isAr ? 'ar-label' : ''}">${isAr ? 'الإجابة' : 'Réponse'}</h3>
+      <div class="answer-body ${isAr ? 'ar' : ''}">${formatAnswer(reponse)}</div>
+    </div>
+
+    <div class="sources-section">
+      <h3>Sources ${sources.length ? `(${sources.length})` : ''}</h3>
+  `;
+
+  if(sources.length){
+    sources.forEach((src, i) => {
+      const joLabel = `JO ${src.annee ?? '?'} n°${src.numero_jo ?? '?'}`;
+      const titre = src.titre ? escapeHtml(src.titre.slice(0, 90)) : '';
+      const extrait = src.extrait || '';
+      const rrf = src.score_rrf;
+      const fallback = src.fallback_annee
+        ? `<span class="source-fallback">⚠ autre année</span>` : '';
+      const rrfStr = (rrf !== null && rrf !== undefined) ? `RRF ${rrf.toFixed(4)}` : '';
+
+      html += `
+        <div class="source-item" id="src-${i}">
+          <div class="source-head" onclick="toggleSource(${i})">
+            <span class="source-num">${src.numero ?? (i+1)}</span>
+            <div class="source-head-text">
+              <span class="source-jo">${escapeHtml(joLabel)}</span> ${fallback}
+              ${titre ? `<div class="source-title">${titre}</div>` : ''}
+            </div>
+            <span class="source-score">${escapeHtml(rrfStr)}</span>
+            <span class="chevron"></span>
+          </div>
+          <div class="source-body">
+            <div class="source-body-inner ${isAr ? 'ar' : ''}">${formatAnswer(extrait)}</div>
+          </div>
+        </div>
+      `;
+    });
+  }else{
+    html += `<p class="no-sources">Aucune source disponible pour cette réponse.</p>`;
+  }
+
+  html += `</div>`;
+
+  if(meta && Object.keys(meta).length){
+    html += `
+      <details class="debug-panel">
+        <summary>Détails du retrieval (debug)</summary>
+        <pre>${escapeHtml(JSON.stringify(meta, null, 2))}</pre>
+      </details>
+    `;
+  }
+
+  els.results.innerHTML = html;
+  els.results.classList.add('show');
+}
+
+function formatAnswer(text){
+  return escapeHtml(text).replace(/\n/g, '<br>');
+}
+
+function toggleSource(i){
+  document.getElementById(`src-${i}`).classList.toggle('open');
+}
+</script>
+
+</body>
+</html>
