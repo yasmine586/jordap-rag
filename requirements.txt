@@ -1,0 +1,19 @@
+@"
+fastapi
+uvicorn
+streamlit
+requests
+python-dotenv
+pymupdf
+pdfplumber
+pdf2image
+paddleocr
+sentence-transformers
+qdrant-client
+rank-bm25
+tqdm
+aiohttp
+aiofiles
+pillow
+numpy
+"@ | Out-File -FilePath requirements.txt -Encoding utf8
